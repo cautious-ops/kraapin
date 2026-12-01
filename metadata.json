@@ -1,0 +1,6 @@
+{
+  "name": "OpenKRA PIN & Tax Service Area Checker",
+  "description": "Open-source KRA PIN verification, ID-to-PIN lookup, Tax Service Area locator, and bulk processor with Excel export. Ready for GitHub and Vercel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

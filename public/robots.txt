@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /payment/
+
+Sitemap: https://krachecker.mwashcyber.co.ke/sitemap.xml

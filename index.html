@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="kra-build-id" content="__APP_BUILD_ID__" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <script>
+      (function () {
+        try {
+          if (window.location.search && window.location.search.indexOf('_v=') !== -1) {
+            var cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('_v');
+            window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+          }
+
+          var meta = document.querySelector('meta[name="kra-build-id"]');
+          var currentBuildId = meta ? (meta.getAttribute('content') || '').trim() : '';
+
+          var checkAndBustCache = function () {
+            if (!currentBuildId || currentBuildId.indexOf('__APP_BUILD_ID__') !== -1) return;
+            fetch('/version.json?t=' + Date.now(), {
+              method: 'GET',
+              cache: 'no-store',
+              headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', Pragma: 'no-cache' },
+            })
+              .then(function (res) {
+                if (!res.ok) return null;
+                var ct = res.headers.get('content-type') || '';
+                if (ct.indexOf('application/json') === -1) return null;
+                return res.json();
+              })
+              .then(function (data) {
+                var remoteId = data && typeof data.buildId === 'string' ? data.buildId.trim() : '';
+                if (!remoteId || remoteId === currentBuildId) return;
+
+                var lastId = '';
+                var lastAt = 0;
+                try {
+                  lastId = sessionStorage.getItem('kra_html_bust_id') || '';
+                  lastAt = Number(sessionStorage.getItem('kra_html_bust_at') || '0');
+                } catch (e) {}
+                if (lastId === remoteId && Date.now() - lastAt < 60000) return;
+
+                try {
+                  sessionStorage.setItem('kra_html_bust_id', remoteId);
+                  sessionStorage.setItem('kra_html_bust_at', String(Date.now()));
+                } catch (e) {}
+
+                var tasks = [];
+                if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+                  tasks.push(
+                    navigator.serviceWorker
+                      .getRegistrations()
+                      .then(function (regs) {
+                        return Promise.all(regs.map(function (r) { return r.unregister().catch(function () {}); }));
+                      })
+                      .catch(function () {})
+                  );
+                }
+                if ('caches' in window && caches.keys) {
+                  tasks.push(
+                    caches
+                      .keys()
+                      .then(function (keys) {
+                        return Promise.all(keys.map(function (k) { return caches.delete(k).catch(function () {}); }));
+                      })
+                      .catch(function () {})
+                  );
+                }
+                Promise.all(tasks).finally(function () {
+                  var nextUrl = new URL(window.location.href);
+                  nextUrl.searchParams.set('_v', remoteId);
+                  window.location.replace(nextUrl.toString());
+                });
+              })
+              .catch(function () {});
+          };
+
+          checkAndBustCache();
+          window.addEventListener('pageshow', function (event) {
+            if (event && event.persisted) checkAndBustCache();
+          });
+        } catch (e) {}
+      })();
+    </script>
+    <title>KRA PIN Checker – Instant ID to PIN &amp; iTax Verify</title>
+    <meta
+      name="description"
+      content="Check KRA PIN using National ID, verify PIN status and iTax tax obligations, or run bulk Excel lookups online in Kenya with KRA PIN Checker."
+    />
+    <meta
+      name="keywords"
+      id="kra-keywords-meta"
+      content="KRA PIN checker, check KRA PIN with ID, KRA PIN lookup Kenya, KRA PIN verification, iTax PIN checker, verify KRA PIN online, check KRA PIN by ID number, KRA tax obligations check, bulk KRA PIN checker, KRA PIN retrieval Kenya, Mwash Cyber"
+    />
+    <meta
+      name="robots"
+      id="kra-robots-meta"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="author" content="Mwash Cyber" />
+    <meta name="application-name" content="KRA PIN Checker" />
+    <meta name="geo.region" content="KE" />
+    <meta name="geo.placename" content="Kenya" />
+    <link rel="canonical" id="kra-canonical-link" href="https://krachecker.mwashcyber.co.ke/" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+
+    <meta name="theme-color" content="#F6821F" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="KRA PIN Checker" />
+
+    <!-- Fast-load versioned favicons & touch icons -->
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="64x64"
+      href="/kra-favicon-64-v2.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="/kra-icon-192-v2.png"
+    />
+    <link
+      rel="shortcut icon"
+      type="image/png"
+      href="/kra-favicon-64-v2.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/kra-apple-touch-v2.png"
+    />
+
+    <!-- OpenGraph Social Card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KRA PIN Checker" />
+    <meta property="og:locale" content="en_KE" />
+    <meta property="og:url" id="kra-og-url" content="https://krachecker.mwashcyber.co.ke/" />
+    <meta property="og:title" content="KRA PIN Checker – Instant ID to PIN &amp; iTax Verify" />
+    <meta
+      property="og:description"
+      content="Check KRA PIN using National ID, verify PIN status and iTax tax obligations, or run bulk Excel lookups online in Kenya with KRA PIN Checker."
+    />
+    <meta
+      property="og:image"
+      content="https://krachecker.mwashcyber.co.ke/kra-icon-512-v2.png"
+    />
+    <meta property="og:image:alt" content="KRA PIN Checker by Mwash Cyber" />
+
+    <!-- Twitter / X Social Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="KRA PIN Checker – Instant ID to PIN &amp; iTax Verify" />
+    <meta
+      name="twitter:description"
+      content="Check KRA PIN using National ID, verify PIN status and iTax tax obligations, or run bulk Excel lookups online in Kenya."
+    />
+    <meta
+      name="twitter:image"
+      content="https://krachecker.mwashcyber.co.ke/kra-icon-512-v2.png"
+    />
+
+    <!-- Schema.org Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "KRA PIN Checker",
+            "url": "https://krachecker.mwashcyber.co.ke/"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "KRA PIN Checker",
+            "alternateName": [
+              "KRA ID to PIN Lookup",
+              "iTax KRA PIN Verifier Kenya",
+              "KRA PIN Checker by Mwash Cyber"
+            ],
+            "url": "https://krachecker.mwashcyber.co.ke/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web, iOS, Android",
+            "inLanguage": "en-KE",
+            "areaServed": {
+              "@type": "Country",
+              "name": "Kenya"
+            },
+            "keywords": "KRA PIN checker, check KRA PIN with ID, KRA PIN verification, iTax obligations check, bulk KRA PIN lookup Kenya",
+            "description": "Instant Kenya Revenue Authority (KRA) ID-to-PIN lookup, KRA PIN verification, iTax tax obligations checker, bulk Excel processor, and developer REST API.",
+            "featureList": [
+              "Check KRA PIN using Kenyan National ID, Alien ID, Passport, or Business Registration Number",
+              "Verify KRA PIN status and registered taxpayer name",
+              "Check KRA iTax tax obligations including PAYE, VAT, Income Tax, and Turnover Tax",
+              "Bulk KRA PIN lookup and Excel/CSV compliance export",
+              "KRA PIN Pocket and Developer REST API"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "20",
+              "priceCurrency": "KES",
+              "description": "Paid checks from KSh 20 via Paystack M-Pesa; new accounts unlock 10 free checks on first purchase from KSh 50."
+            },
+            "provider": {
+              "@type": "Organization",
+              "name": "Mwash Cyber",
+              "url": "https://krachecker.mwashcyber.co.ke/",
+              "logo": "https://krachecker.mwashcyber.co.ke/kra-icon-512-v2.png"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How can I check my KRA PIN using my National ID number?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Select your taxpayer category (Kenyan Resident, Non-Kenyan Resident, or Company), enter your National ID or registration number in KRA PIN Checker, and submit to retrieve your registered KRA PIN and taxpayer name."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I verify a KRA PIN and check iTax tax obligations?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Use the PIN Verify or Tax Obligations tab and enter an 11-character KRA PIN (e.g. A012345678Z or P051234567X) to confirm active status, taxpayer name, and registered obligations such as PAYE, VAT, or Income Tax."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I verify multiple KRA PINs or IDs in bulk from Excel or CSV?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Open the Bulk Processor tab to upload or paste National IDs, verify them sequentially against the KRA gateway, and download an Excel/CSV compliance report."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does pricing work on KRA PIN Checker?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Paid top-ups start at KSh 20 for 2 checks, 6 checks for KSh 50 (+10 free bonus checks on first purchase for new accounts), 15 checks for KSh 100 (cyber cafe pack), 45 checks for KSh 250, 100 checks for KSh 500, and 250 checks for KSh 1,000 via direct M-Pesa STK Push and Paystack."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('kra_checker_theme');
+          var isDark =
+            savedTheme === 'dark' ||
+            (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          }
+          var isStandalone =
+            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            Boolean(window.navigator && window.navigator.standalone);
+          if (isStandalone) {
+            document.documentElement.classList.add('kra-standalone-splash');
+          }
+        } catch (e) {}
+        window.__kraSplashStart = Date.now();
+      })();
+    </script>
+
+    <style>
+      #kra-launch-splash {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(246, 130, 31, 0.14), transparent 45%),
+          radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.12), transparent 45%),
+          #f8fafc;
+        color: #0f172a;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      #kra-launch-splash {
+        display: none;
+      }
+
+      html.kra-standalone-splash #kra-launch-splash {
+        display: flex;
+      }
+
+      html.dark #kra-launch-splash {
+        background:
+          radial-gradient(circle at 20% 20%, rgba(246, 130, 31, 0.18), transparent 46%),
+          radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.14), transparent 46%),
+          #090d16;
+        color: #f8fafc;
+      }
+
+      #kra-launch-splash.kra-splash-exit {
+        opacity: 0;
+        transform: scale(1.03);
+        pointer-events: none;
+      }
+
+      .kra-splash-stage {
+        position: relative;
+        width: 152px;
+        height: 152px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .kra-splash-glow {
+        position: absolute;
+        inset: -14px;
+        border-radius: 9999px;
+        background: conic-gradient(from 0deg, rgba(246, 130, 31, 0.45), rgba(16, 185, 129, 0.38), rgba(11, 164, 219, 0.28), rgba(246, 130, 31, 0.45));
+        filter: blur(18px);
+        opacity: 0.65;
+        animation: kraPulseGlow 2.4s ease-in-out infinite;
+      }
+
+      .kra-splash-ring-outer {
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        border: 2.5px dashed rgba(246, 130, 31, 0.55);
+        animation: kraSpinCw 8s linear infinite;
+      }
+
+      .kra-splash-ring-inner {
+        position: absolute;
+        inset: 10px;
+        border-radius: 9999px;
+        border: 2.5px solid transparent;
+        border-top-color: #f6821f;
+        border-right-color: #10b981;
+        animation: kraSpinCcw 1.3s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+      }
+
+      .kra-splash-card {
+        position: relative;
+        width: 104px;
+        height: 104px;
+        border-radius: 26px;
+        background: #ffffff;
+        padding: 5px;
+        overflow: hidden;
+        box-shadow:
+          0 16px 36px -8px rgba(15, 23, 42, 0.2),
+          0 0 0 1px rgba(148, 163, 184, 0.25);
+      }
+
+      .kra-splash-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 20px;
+        display: block;
+      }
+
+      .kra-splash-scanbeam {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 30%;
+        background: linear-gradient(
+          to bottom,
+          rgba(16, 185, 129, 0),
+          rgba(16, 185, 129, 0.35),
+          rgba(246, 130, 31, 0.55),
+          rgba(246, 130, 31, 0)
+        );
+        animation: kraScanSweep 1.2s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      .kra-splash-check {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        width: 30px;
+        height: 30px;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 14px rgba(16, 185, 129, 0.45);
+        border: 2.5px solid #ffffff;
+      }
+
+      html.dark .kra-splash-check {
+        border-color: #090d16;
+      }
+
+      .kra-splash-title {
+        margin-top: 22px;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-align: center;
+      }
+
+      .kra-splash-sub {
+        margin-top: 4px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #f6821f;
+      }
+
+      .kra-splash-track {
+        margin-top: 20px;
+        width: 210px;
+        height: 5px;
+        border-radius: 9999px;
+        background: rgba(148, 163, 184, 0.24);
+        overflow: hidden;
+      }
+
+      .kra-splash-fill {
+        height: 100%;
+        width: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #f6821f, #10b981, #0ba4db);
+        transform-origin: left center;
+        animation: kraProgressSweep 1.2s ease-in-out infinite;
+      }
+
+      .kra-splash-status {
+        margin-top: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        min-height: 18px;
+        text-align: center;
+      }
+
+      html.dark .kra-splash-status {
+        color: #94a3b8;
+      }
+
+      @keyframes kraSpinCw {
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes kraSpinCcw {
+        to { transform: rotate(-360deg); }
+      }
+
+      @keyframes kraPulseGlow {
+        0%, 100% { transform: scale(0.95); opacity: 0.5; }
+        50% { transform: scale(1.06); opacity: 0.85; }
+      }
+
+      @keyframes kraScanSweep {
+        0% { top: -32%; opacity: 0.4; }
+        50% { top: 82%; opacity: 1; }
+        100% { top: -32%; opacity: 0.4; }
+      }
+
+      @keyframes kraProgressSweep {
+        0% { transform: translateX(-100%); }
+        50% { transform: translateX(0%); }
+        100% { transform: translateX(100%); }
+      }
+    </style>
+
+    <!-- Non-blocking fonts so Safari & mobile browsers paint at 0ms -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;800&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+  </head>
+  <body class="font-sans antialiased">
+    <!-- Instant Creative Launch Screen -->
+    <div id="kra-launch-splash" role="status" aria-label="Loading KRA PIN Checker">
+      <div class="kra-splash-stage">
+        <div class="kra-splash-glow"></div>
+        <div class="kra-splash-ring-outer"></div>
+        <div class="kra-splash-ring-inner"></div>
+        <div class="kra-splash-card">
+          <img
+            src="/assets/aistudio/WhatsApp_Image_2026-11-23_at_22.37.36_0bfa32ff.jpeg"
+            onerror="this.onerror=null;this.src='/kra-icon-192-v2.png';"
+            alt="KRA PIN Checker"
+            fetchpriority="high"
+            decoding="sync"
+          />
+          <div class="kra-splash-scanbeam"></div>
+        </div>
+        <div class="kra-splash-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div class="kra-splash-title">KRA PIN CHECKER</div>
+      <div class="kra-splash-sub">By Mwash Cyber</div>
+
+      <div class="kra-splash-track">
+        <div class="kra-splash-fill"></div>
+      </div>
+      <div id="kra-splash-status" class="kra-splash-status">Loading KRA PIN Checker interface...</div>
+    </div>
+
+    <script>
+      (function () {
+        var statusEl = document.getElementById('kra-splash-status');
+        var dismissed = false;
+
+        window.__setKraLaunchStatus = function (text) {
+          if (statusEl && text) {
+            statusEl.textContent = text;
+          }
+        };
+
+        window.__dismissKraLaunchSplash = function () {
+          if (dismissed) return;
+          dismissed = true;
+          var el = document.getElementById('kra-launch-splash');
+          if (!el) return;
+          if (statusEl) statusEl.textContent = 'Ready!';
+          setTimeout(function () {
+            el.classList.add('kra-splash-exit');
+            setTimeout(function () {
+              if (el && el.parentNode) el.parentNode.removeChild(el);
+            }, 280);
+          }, 120);
+        };
+
+        // Safety cap so installed PWAs never stall launch
+        setTimeout(function () {
+          if (window.__dismissKraLaunchSplash) window.__dismissKraLaunchSplash();
+        }, 1400);
+      })();
+    </script>
+
+    <div id="root"></div>
+    <noscript>
+      <div style="max-width:72rem;margin:0 auto;padding:24px 16px;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#0f172a;">
+        <header style="padding-bottom:16px;border-bottom:1px solid #e2e8f0;margin-bottom:24px;">
+          <a href="/" style="font-weight:800;font-size:18px;color:#0f172a;text-decoration:none;">KRA PIN Checker by Mwash Cyber</a>
+        </header>
+        <main>
+          <h1 style="font-size:24px;font-weight:800;margin:0 0 8px;">KRA PIN Checker – Retrieve &amp; Verify KRA PIN by National ID in Kenya</h1>
+          <p style="font-size:14px;color:#475569;margin:0 0 16px;">
+            Instantly check your KRA PIN using your Kenyan National ID, Alien ID, Passport, or Business Registration Number, verify PIN status, inspect iTax tax obligations (PAYE, VAT, Income Tax, TOT), check your KRA Tax Service Office, or run bulk Excel KRA lookups online.
+          </p>
+          <nav aria-label="Primary KRA Tools" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px;font-size:13px;font-weight:700;">
+            <a href="/" style="color:#c2410c;">ID to KRA PIN Lookup</a>
+            <a href="/verify-pin" style="color:#c2410c;">Verify KRA PIN Online (No Captcha)</a>
+            <a href="/tax-obligations" style="color:#c2410c;">Check Tax Obligations (PAYE &amp; VAT)</a>
+            <a href="/bulk-checker" style="color:#c2410c;">Bulk KRA PIN Checker</a>
+            <a href="/kra-services" style="color:#c2410c;">Mwash Cyber KRA Services</a>
+            <a href="/sitemap" style="color:#c2410c;">Sitemap</a>
+          </nav>
+          <p style="font-size:13px;color:#475569;">Please enable JavaScript to use the interactive KRA PIN Checker tool.</p>
+        </main>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Load AdSense only after initial page load so it never slows startup -->
+    <script>
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.crossOrigin = 'anonymous';
+          s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4696915371021515';
+          document.head.appendChild(s);
+        }, 800);
+      });
+    </script>
+  </body>
+</html>
